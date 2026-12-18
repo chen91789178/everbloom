@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EVERBLOOM — Every Card Is a Year</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;user-select:none}
+body{font-family:Georgia,'Times New Roman',serif;background:#0b1020;color:#f5eeda;overflow:hidden}
+#stage{position:relative;width:1280px;height:800px;margin:0 auto;overflow:hidden;transition:background 1.2s}
+#stage.spring{background:linear-gradient(#7ec8e3 0%,#bfe8c9 45%,#5d8a4a 100%)}
+#stage.summer{background:linear-gradient(#3a9bd8 0%,#ffe9a8 48%,#7a9a3d 100%)}
+#stage.autumn{background:linear-gradient(#5a4a8a 0%,#f2a65a 48%,#8a5a2b 100%)}
+#stage.winter{background:linear-gradient(#2b3a5e 0%,#a8c4e0 48%,#e8eef4 100%)}
+#sun{position:absolute;width:90px;height:90px;border-radius:50%;background:radial-gradient(circle,#fff8d6,#ffd94d 60%,transparent 72%);top:26px;left:50%;margin-left:-45px;pointer-events:none}
+.petal{position:absolute;pointer-events:none;animation:fall linear infinite;opacity:.75;z-index:1}
+@keyframes fall{to{transform:translateY(840px) rotate(340deg)}}
+.bar{position:absolute;left:0;right:0;display:flex;align-items:center;gap:14px;padding:8px 18px;z-index:5}
+#topbar{top:0}#botbar{bottom:0}
+.hero{display:flex;align-items:center;gap:10px;background:rgba(20,26,18,.72);border:2px solid #d8b45a;border-radius:14px;padding:6px 14px;min-width:300px}
+.hero .face{font-size:38px}
+.hero .nm{font-size:17px;font-weight:bold;letter-spacing:.5px}
+.hpwrap{width:170px;height:14px;background:#3a1414;border:1px solid #d8b45a;border-radius:7px;overflow:hidden}
+.hpfill{height:100%;background:linear-gradient(90deg,#e84d6f,#ff8fa3);transition:width .6s}
+.hpnum{font-size:15px;font-weight:bold}
+.meta{font-size:14px;background:rgba(20,26,18,.72);border:1px solid #d8b45a;border-radius:10px;padding:6px 12px}
+#clock{margin:0 auto;text-align:center;background:rgba(20,26,18,.8);border:2px solid #d8b45a;border-radius:16px;padding:5px 22px}
+#clock .yr{font-size:34px;font-weight:bold;letter-spacing:2px;line-height:1}
+#clock .se{font-size:14px;color:#ffd94d}
+.board{position:absolute;left:50%;transform:translateX(-50%);display:flex;gap:16px;z-index:3}
+#boardAI{top:118px}#boardYou{top:392px}
+.plot{width:150px;height:172px;border-radius:16px;position:relative;text-align:center;transition:all .3s}
+.plot.empty{background:radial-gradient(ellipse at 50% 82%,#6b4a2b 0 34%,rgba(80,55,30,.55) 55%,transparent 72%);border:2px dashed rgba(255,255,255,.35)}
+.plot.full{background:linear-gradient(rgba(255,252,240,.92),rgba(240,230,200,.92));border:3px solid #8a6a35;color:#2b2118;box-shadow:0 8px 18px rgba(0,0,0,.35)}
+.plot.fossil{background:linear-gradient(rgba(210,205,195,.94),rgba(170,162,150,.94));border:3px solid #7a7264;color:#3a352c}
+.plot .soil{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);font-size:30px;opacity:.8}
+.plot .emptyLbl{position:absolute;bottom:44px;width:100%;font-size:13px;color:#fff;text-shadow:0 1px 3px #000}
+.plot .art{font-size:56px;line-height:1.15;margin-top:4px;display:block}
+.plot .pname{font-size:14px;font-weight:bold;padding:0 4px}
+.plot .stage{font-size:12px;font-weight:bold;letter-spacing:1px;text-transform:uppercase}
+.st-seed{color:#8a6a35}.st-sprout{color:#4a9a3d}.st-bloom{color:#d84d8a}.st-ancient{color:#b8860b}.st-fossil{color:#7a7264}
+.pips{display:flex;justify-content:center;gap:2px;margin:3px 0}
+.pip{width:11px;height:7px;border-radius:3px;background:#d8cdb4}
+.pip.seed{background:#b89a5e}.pip.sprout{background:#6abe4d}.pip.bloom{background:#ff6fae}.pip.ancient{background:#e8b93d}.pip.now{outline:2px solid #2b2118}
+.badges{display:flex;justify-content:center;gap:6px;font-size:13px;font-weight:bold}
+.rad{background:#fff3c4;border:1px solid #d8b45a;border-radius:8px;padding:1px 7px}
+.vig{background:#ffe0e6;border:1px solid #e84d6f;border-radius:8px;padding:1px 7px}
+.plot.targetable{cursor:pointer;box-shadow:0 0 0 4px #7dff8a,0 0 24px #7dff8a;animation:pulse 1s infinite}
+.plot.enemyTarget{cursor:pointer;box-shadow:0 0 0 4px #ff5a5a,0 0 24px #ff5a5a;animation:pulse 1s infinite}
+@keyframes pulse{50%{filter:brightness(1.15)}}
+.plot.grew{animation:grow .6s}@keyframes grow{40%{transform:scale(1.09)}}
+#midline{position:absolute;top:318px;left:0;right:0;text-align:center;z-index:2}
+#hint{display:inline-block;background:rgba(20,26,18,.82);border:1px solid #d8b45a;border-radius:12px;padding:6px 18px;font-size:15px;max-width:900px}
+#log{position:absolute;right:14px;top:330px;width:210px;background:rgba(20,26,18,.66);border:1px solid rgba(216,180,90,.6);border-radius:12px;padding:8px 11px;font-size:12.5px;line-height:1.45;z-index:4;max-height:190px;overflow:hidden}
+#handYou{position:absolute;bottom:64px;left:50%;transform:translateX(-50%);display:flex;gap:10px;z-index:6}
+#handAI{position:absolute;top:74px;left:50%;transform:translateX(-50%);display:flex;gap:5px;z-index:4}
+.back{width:34px;height:48px;border-radius:6px;background:repeating-linear-gradient(45deg,#3d5a34,#3d5a34 6px,#2e4527 6px,#2e4527 12px);border:2px solid #d8b45a}
+.card{width:138px;height:196px;border-radius:14px;background:linear-gradient(#fffdf4,#f2e6c8);border:3px solid #8a6a35;color:#2b2118;padding:7px 8px;position:relative;cursor:pointer;transition:transform .18s,box-shadow .18s;box-shadow:0 6px 14px rgba(0,0,0,.4)}
+.card:hover{transform:translateY(-14px)}
+.card.sel{transform:translateY(-22px);box-shadow:0 0 0 4px #7dff8a,0 14px 22px rgba(0,0,0,.45)}
+.card.cant{opacity:.55;cursor:not-allowed}
+.card.event{background:linear-gradient(#f4eaff,#dccdf5);border-color:#7a5aa8}
+.card .cost{position:absolute;top:-9px;left:-9px;width:32px;height:32px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff3a8,#f0b429);border:2px solid #8a6a35;font-weight:bold;font-size:16px;display:flex;align-items:center;justify-content:center}
+.card .cart{font-size:42px;text-align:center;line-height:1.2}
+.card .cname{font-size:14.5px;font-weight:bold;text-align:center;line-height:1.1}
+.card .ctype{font-size:11px;text-align:center;color:#7a5a20;letter-spacing:1px;text-transform:uppercase}
+.card .ctext{font-size:11.5px;line-height:1.3;margin-top:4px;text-align:center}
+.curve{display:flex;gap:2px;margin-top:5px}
+.curve div{flex:1;text-align:center;font-size:10px;border-radius:4px;padding:2px 0;color:#fff;font-weight:bold}
+.cv-seed{background:#b89a5e}.cv-sprout{background:#6abe4d}.cv-bloom{background:#ff6fae}.cv-ancient{background:#e8b93d}
+button{font-family:inherit;cursor:pointer}
+#endBtn{background:linear-gradient(#ffd94d,#f0a429);border:3px solid #8a6a35;border-radius:14px;font-size:18px;font-weight:bold;padding:12px 26px;color:#3a2a08;box-shadow:0 6px 14px rgba(0,0,0,.4)}
+#endBtn:disabled{opacity:.5;cursor:not-allowed}
+#sunBox{font-size:19px;font-weight:bold}
+.floater{position:absolute;font-size:44px;font-weight:bold;z-index:20;pointer-events:none;text-shadow:0 2px 4px #000;animation:floatUp 1.5s forwards}
+@keyframes floatUp{to{transform:translateY(-72px);opacity:0}}
+#banner{position:absolute;top:290px;left:50%;transform:translateX(-50%);font-size:44px;font-weight:bold;letter-spacing:3px;z-index:15;text-shadow:0 3px 8px #000;opacity:0;pointer-events:none;transition:opacity .4s;white-space:nowrap}
+.overlay{position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px}
+#titleOv{background:linear-gradient(rgba(16,32,20,.55),rgba(16,32,20,.82))}
+#titleOv h1{font-size:82px;letter-spacing:8px;color:#fff8d6;text-shadow:0 4px 0 #4a7a34,0 8px 24px #000}
+#titleOv .tag{font-size:26px;color:#ffd94d;font-style:italic;margin:2px 0 18px}
+.flow{display:flex;align-items:center;gap:10px;background:rgba(255,253,244,.96);border:4px solid #d8b45a;border-radius:20px;padding:16px 26px;margin:4px 0 16px;color:#2b2118}
+.flow .step{text-align:center}
+.flow .step .big{font-size:52px;line-height:1.05}
+.flow .step b{display:block;font-size:19px;letter-spacing:1px;margin-top:2px}
+.flow .step small{font-size:13px;color:#6a5220}
+.flow .arr{font-size:36px;color:#c0392b;font-weight:bold}
+.rules{display:flex;gap:16px;margin:0 0 18px}
+.rule{width:272px;background:rgba(255,253,244,.94);color:#2b2118;border:3px solid #d8b45a;border-radius:16px;padding:12px 16px;font-size:17px;line-height:1.4}
+.rule b{display:block;font-size:21px;margin-bottom:4px}
+.rule .ic{font-size:34px}
+.bigBtn{background:linear-gradient(#ffd94d,#f0a429);border:3px solid #8a6a35;border-radius:16px;font-size:24px;font-weight:bold;padding:14px 44px;color:#3a2a08;box-shadow:0 8px 20px rgba(0,0,0,.5)}
+.bigBtn:hover{filter:brightness(1.08)}
+#endOv{background:rgba(10,16,12,.78);display:none}
+#endOv h1{font-size:72px;letter-spacing:5px;color:#fff8d6;text-shadow:0 4px 18px #000}
+#endStats{font-size:20px;line-height:1.7;margin:14px 0 24px}
+.shake{animation:shake .45s}@keyframes shake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+</style></head><body>
+<div id="stage" class="spring">
+<div id="sun"></div>
+<div class="bar" id="topbar">
+ <div class="hero" id="heroAI"><span class="face">🧙‍♀️</span><div><div class="nm">The Winter Gardener</div>
+ <div class="hpwrap"><div class="hpfill" id="hpAI" style="width:100%"></div></div></div><span class="hpnum" id="hpNumAI">48 ❤️</span></div>
+ <div id="clock"><div class="yr" id="yearLbl">YEAR 1</div><div class="se" id="seasonLbl">🌸 Spring — Sprouts +1 ☀</div></div>
+ <div class="meta" id="deckAI">🂠 26</div>
+</div>
+<div id="handAI"></div>
+<div class="board" id="boardAI"></div>
+<div id="midline"><span id="hint">Plant life. Every card you play, a year passes — for everyone.</span></div>
+<div id="log"></div>
+<div class="board" id="boardYou"></div>
+<div id="handYou"></div>
+<div class="bar" id="botbar">
+ <div class="hero" id="heroYou"><span class="face">🌞</span><div><div class="nm">You, Keeper of Years</div>
+ <div class="hpwrap"><div class="hpfill" id="hpYou" style="width:100%"></div></div></div><span class="hpnum" id="hpNumYou">40 ❤️</span></div>
+ <div class="meta" id="sunBox">☀ 3/3</div>
+ <div class="meta" id="deckYou">🂠 26</div>
+ <div style="flex:1"></div>
+ <button id="endBtn">End Turn = +1 YEAR ⏳</button>
+</div>
+<div id="banner"></div>
+<div class="overlay" id="titleOv">
+ <h1>EVERBLOOM</h1><div class="tag">No armies. Only time. ⏳ Every card = 1 year.</div>
+ <div class="flow">
+  <div class="step"><div class="big">🌱</div><b>PLANT</b><small>play a card</small></div><div class="arr">➜</div>
+  <div class="step"><div class="big">⏳</div><b>+1 YEAR</b><small>both gardens age</small></div><div class="arr">➜</div>
+  <div class="step"><div class="big">🌸💥</div><b>BLOOM HURTS</b><small>rival ❤️ every year</small></div><div class="arr">➜</div>
+  <div class="step"><div class="big">🪨</div><b>FOSSIL</b><small>too old = stops</small></div>
+ </div>
+ <div class="rules">
+  <div class="rule"><span class="ic">🌻</span><b>GROW FLOWERS</b>Seed → Sprout → 🌸 Bloom → 🌳 Ancient → 🪨 Fossil</div>
+  <div class="rule"><span class="ic">💥</span><b>BLOOMS = DAMAGE</b>Your flowers burn her ❤️. Hers burn yours.</div>
+  <div class="rule"><span class="ic">⏳</span><b>TIME IS THE WEAPON</b>Rush years to fossilize her best flower!</div>
+ </div>
+ <button class="bigBtn" id="startBtn">🌱 PLAY — Year 1</button>
+ <div style="margin-top:12px;font-size:15px;opacity:.95">Click card → click plot · Reduce her ❤️ to 0 to win</div>
+</div>
+<div class="overlay" id="endOv"><h1 id="endTitle">🌸 EVERBLOOM</h1><div id="endStats"></div>
+<button class="bigBtn" id="againBtn">🌱 Plant Another Century</button></div>
+</div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const SEASONS=[
+ {id:'spring',icon:'🌸',name:'Spring',bonus:'sprout',lbl:'🌸 Spring — Sprouts +1 ☀'},
+ {id:'summer',icon:'☀️',name:'Summer',bonus:'bloom',lbl:'☀️ Summer — Blooms +1 ☀'},
+ {id:'autumn',icon:'🍂',name:'Autumn',bonus:'ancient',lbl:'🍂 Autumn — Ancients +1 ☀'},
+ {id:'winter',icon:'❄️',name:'Winter',bonus:null,lbl:'❄️ Winter — Seeds & Sprouts lose 1 vigor'}];
+const STAGES=['seed','sprout','bloom','ancient','fossil'];
+const CARDS={
+ sunpetal:{name:'Sunpetal',icon:'🌻',cost:1,type:'species',th:[1,2,4,5],rad:[0,1,3,2],vig:3,text:'A brief, blazing life. Blooms fast, gone by year five.'},
+ fernling:{name:'Fernling',icon:'🌿',cost:1,type:'species',th:[1,3,5,7],rad:[0,1,2,3],vig:5,text:'Patient green. Stronger the older it gets.'},
+ orchid:{name:'Ember Orchid',icon:'🌺',cost:2,type:'species',th:[1,2,3,4],rad:[0,0,5,1],vig:2,text:'One incandescent year, then ash. Time it perfectly.'},
+ bamboo:{name:'Bamboo Spear',icon:'🎋',cost:1,type:'species',th:[1,2,3,4],rad:[0,2,3,1],vig:3,text:'Shoots up in spring, hollow by winter.'},
+ mooncap:{name:'Mooncap',icon:'🍄',cost:2,type:'species',th:[1,2,4,6],rad:[0,2,3,2],vig:4,trait:'spore',text:'SPORE: when it fossilizes, a seedling sprouts in an empty plot.'},
+ dandelion:{name:'Dandelion Clock',icon:'🌼',cost:1,type:'species',th:[1,2,3,4],rad:[0,1,2,1],vig:2,trait:'spore',text:'SPORE: its seeds outlive it. A seedling follows its fossil.'},
+ cactus:{name:'Cactus Saint',icon:'🌵',cost:2,type:'species',th:[1,3,5,8],rad:[0,1,2,4],vig:7,trait:'deeproot',text:'DEEP-ROOTED: immune to Blight and Wildfire.'},
+ pine:{name:'Pine Sentinel',icon:'🌲',cost:2,type:'species',th:[2,4,6,10],rad:[0,0,2,4],vig:9,trait:'evergreen',text:'EVERGREEN: ages only half a year per year.'},
+ lotus:{name:'Lotus of Dawn',icon:'🪷',cost:3,type:'species',th:[1,3,5,7],rad:[0,1,4,3],vig:5,trait:'heal',text:'In Bloom or Ancient, your Heart heals 1 each year.'},
+ thorn:{name:'Thornmother',icon:'🌹',cost:3,type:'species',th:[1,3,4,6],rad:[0,1,4,2],vig:5,trait:'thorny',text:'THORNY: becoming a fossil wounds the rival Heart for 2.'},
+ crystal:{name:'Crystal Bloom',icon:'💎',cost:3,type:'species',th:[1,2,4,5],rad:[0,0,6,2],vig:3,text:'A gem that flowers once, blindingly.'},
+ oak:{name:'Old Oak',icon:'🌳',cost:3,type:'species',th:[2,4,6,9],rad:[0,1,3,5],vig:8,text:'Slow to wake. Then a century of shade and light.'},
+ vine:{name:'Ghost Vine',icon:'🍇',cost:2,type:'species',th:[1,2,4,6],rad:[0,1,3,3],vig:4,trait:'siphon',text:'SIPHON: its radiance also heals your Heart by 1.'},
+ worldtree:{name:'Worldtree Seed',icon:'🌍',cost:4,type:'species',th:[2,5,8,12],rad:[0,1,4,8],vig:10,text:'Plant it, and your grandchildren win the war.'},
+ monsoon:{name:'Monsoon',icon:'🌧️',cost:2,type:'event',text:'Your garden +2 vigor. Your Heart heals 3.'},
+ eclipse:{name:'Eclipse',icon:'🌑',cost:3,type:'event',text:'Her whole garden ages 2 extra years, right now.'},
+ secondspring:{name:'Second Spring',icon:'🌸',cost:2,type:'event',text:'Your whole garden grows 2 years younger.'},
+ wildfire:{name:'Wildfire',icon:'🔥',cost:3,type:'event',text:'Every Seed & Sprout on both sides takes 3 damage.'},
+ blight:{name:'Blight',icon:'🦠',cost:1,type:'event',target:'organism',text:'One organism takes 4 damage.'},
+ timequake:{name:'Timequake',icon:'⏳',cost:0,type:'event',text:'Two extra years pass immediately. Finish her bloom — or yours.'},
+ pollen:{name:'Pollen Drift',icon:'🐝',cost:1,type:'event',text:'Draw 2 cards.'},
+};
+const DECKLIST=['sunpetal','sunpetal','fernling','fernling','bamboo','dandelion','orchid','orchid','mooncap','mooncap','cactus','pine','vine','vine','lotus','thorn','crystal','oak','oak','worldtree','monsoon','eclipse','secondspring','wildfire','blight','blight','timequake','pollen'];
+let G=null, sel=-1, busy=false, audioCtx=null;
+const MAXH={you:40,ai:48}; // she gardens second, so her Heart is older and deeper
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function draw(side){if(G.decks[side].length&&G.hands[side].length<8)G.hands[side].push(G.decks[side].pop())}
+function log(m){G.log.unshift(m);G.log=G.log.slice(0,7)}
+function season(){return SEASONS[(G.year-1)%4]}
+function stageOf(org){const c=CARDS[org.id];if(org.fossil)return'fossil';
+ if(org.age>=c.th[3])return'fossil';if(org.age>=c.th[2])return'ancient';
+ if(org.age>=c.th[1])return'bloom';if(org.age>=c.th[0])return'sprout';return'seed'}
+function radianceOf(side,idx,org){const c=CARDS[org.id],st=stageOf(org);
+ if(st==='fossil'||st==='seed')return 0;
+ let r=c.rad[STAGES.indexOf(st)];
+ if(season().bonus===st)r+=1;
+ const b=G.boards[side];
+ for(const n of[idx-1,idx+1])if(b[n]&&stageOf(b[n])==='fossil')r+=1;
+ return r}
+function newGame(){
+ const mk=()=>shuffle(DECKLIST.slice());
+ G={year:1,turn:'you',over:false,winner:null,sun:3,maxSun:3,turns:{you:0,ai:0},
+  hearts:{you:40,ai:48},hands:{you:[],ai:[]},decks:{you:mk(),ai:mk()},
+  boards:{you:[null,null,null,null,null],ai:[null,null,null,null,null]},
+  log:[],stats:{planted:0,radiance:0,fossils:0}};
+ for(let i=0;i<5;i++){draw('you');draw('ai')}
+ draw('ai'); // second gardener compensation: an extra seed in hand
+ log('🌱 Year One begins. The gardens are empty; time is loaded.');
+}
+// ---- core: a year passes for everyone ----
+function other(s){return s==='you'?'ai':'you'}
+function killCheck(side,idx,fx){const org=G.boards[side][idx];if(!org||org.fossil)return;
+ if(org.vig<=0){log('🥀 '+CARDS[org.id].name+' died young — no fossil, no legacy.');
+  fx.push({t:'die',side,idx});G.boards[side][idx]=null}}
+function fossilize(side,idx,fx){const org=G.boards[side][idx];if(!org||org.fossil)return;
+ org.fossil=true;G.stats.fossils++;const c=CARDS[org.id];
+ log('🪨 '+c.name+' is a fossil now. Its soil feeds its neighbours +1 ☀.');
+ fx.push({t:'fossil',side,idx});
+ if(c.trait==='thorny'){G.hearts[other(side)]-=2;fx.push({t:'heart',side:other(side),amt:-2});
+  log('🌹 Thornmother\'s fossil wounds the rival Heart for 2!')}
+ if(c.trait==='spore'){const e=G.boards[side].findIndex(p=>!p);
+  if(e>=0){G.boards[side][e]={id:org.id,age:0,vig:c.vig,fossil:false};
+   log('🍄 Spores! A new '+c.name+' seedling takes root.');fx.push({t:'plant',side,idx:e})}}}
+function passYear(fx){ // THE mechanic: time advances for both gardens
+ G.year++;
+ const se=season();
+ fx.push({t:'year',year:G.year,season:se});
+ for(const side of['you','ai'])G.boards[side].forEach((org,idx)=>{
+  if(!org||org.fossil)return;
+  org.age+=CARDS[org.id].trait==='evergreen'?0.5:1;
+  if(se.id==='winter'&&(stageOf(org)==='seed'||stageOf(org)==='sprout')
+     &&CARDS[org.id].trait!=='deeproot'){org.vig-=1;fx.push({t:'frost',side,idx})}
+ });
+ // radiance, simultaneous
+ const dmg={you:0,ai:0};
+ for(const side of['you','ai'])G.boards[side].forEach((org,idx)=>{
+  if(!org||org.fossil)return;const r=radianceOf(side,idx,org);
+  if(r>0){dmg[other(side)]+=r;fx.push({t:'rad',side,idx,amt:r});
+   const c=CARDS[org.id],st=stageOf(org);
+   if(c.trait==='heal'&&(st==='bloom'||st==='ancient'))G.hearts[side]=Math.min(MAXH[side],G.hearts[side]+1);
+   if(c.trait==='siphon')G.hearts[side]=Math.min(MAXH[side],G.hearts[side]+1);}
+ });
+ G.hearts.you-=dmg.you;G.hearts.ai-=dmg.ai;
+ if(dmg.ai>0)G.stats.radiance+=dmg.ai;
+ if(dmg.you||dmg.ai)log('☀ Year '+G.year+': radiance burns — her Heart -'+dmg.ai+', yours -'+dmg.you+'.');
+ for(const side of['you','ai'])G.boards[side].forEach((org,idx)=>{
+  if(!org||org.fossil)return;
+  if(org.vig<=0)killCheck(side,idx,fx);
+  else if(stageOf(org)==='fossil')fossilize(side,idx,fx);});
+ checkEnd(fx);
+}
+function checkEnd(fx){if(G.over)return;
+ if(G.hearts.ai<=0||G.hearts.you<=0){G.over=true;
+  G.winner=G.hearts.ai===G.hearts.you?(G.hearts.you>0?'you':'ai'):(G.hearts.ai<=0&&G.hearts.you>0?'you':'ai');
+  if(G.hearts.ai<=0&&G.hearts.you<=0)G.winner='ai';
+  fx.push({t:'end',winner:G.winner})}}
+function playCard(side,handIdx,target){ // returns fx list; assumes legal
+ const fx=[];const id=G.hands[side][handIdx];const c=CARDS[id];
+ G.hands[side].splice(handIdx,1);
+ if(side==='you')G.sun-=c.cost; else G.aiSun-=c.cost;
+ log((side==='you'?'🌞 You play ':'🧙‍♀️ She plays ')+c.icon+' '+c.name+'.');
+ if(c.type==='species'){
+  passYear(fx); // the year passes first, then the seed takes root
+  if(G.boards[side][target]&&stageOf(G.boards[side][target])==='fossil'){
+   G.boards[side][target]=null;log('♻️ Compost: the fossil feeds the new seed.')}
+  G.boards[side][target]={id,age:0,vig:c.vig,fossil:false};
+  if(side==='you')G.stats.planted++;
+  fx.push({t:'plant',side,idx:target});
+ }else{
+  if(id==='monsoon'){G.boards[side].forEach(o=>{if(o&&!o.fossil)o.vig+=2});
+   G.hearts[side]=Math.min(MAXH[side],G.hearts[side]+3);fx.push({t:'heart',side,amt:3})}
+  if(id==='eclipse'){G.boards[other(side)].forEach(o=>{if(o&&!o.fossil)o.age+=2});
+   log('🌑 Eclipse! Her garden lurches two years older.')}
+  if(id==='secondspring'){G.boards[side].forEach(o=>{if(o&&!o.fossil)o.age=Math.max(0,o.age-2)});
+   log('🌸 Second Spring — youth returns to the garden.')}
+  if(id==='wildfire'){for(const s of['you','ai'])G.boards[s].forEach((o,i)=>{
+    if(o&&!o.fossil&&(stageOf(o)==='seed'||stageOf(o)==='sprout')
+       &&CARDS[o.id].trait!=='deeproot'){o.vig-=3;fx.push({t:'burn',side:s,idx:i})}});
+   for(const s of['you','ai'])G.boards[s].forEach((o,i)=>killCheck(s,i,fx));
+   log('🔥 Wildfire sweeps the young growth!')}
+  if(id==='blight'&&target){const o=G.boards[target.side][target.idx];
+   if(o&&CARDS[o.id].trait!=='deeproot'){o.vig-=4;fx.push({t:'burn',side:target.side,idx:target.idx});
+    killCheck(target.side,target.idx,fx)}else log('🌵 Deep roots shrug off the blight.')}
+  if(id==='pollen'){draw(side);draw(side)}
+  passYear(fx);
+  if(id==='timequake'){passYear(fx);passYear(fx);
+   log('⏳ TIMEQUAKE — three years crash past at once!')}
+ }
+ checkEnd(fx);return fx;
+}
+function legalPlays(side){const sun=side==='you'?G.sun:G.aiSun;const out=[];
+ G.hands[side].forEach((id,hi)=>{const c=CARDS[id];if(c.cost>sun)return;
+  if(c.type==='species'){G.boards[side].forEach((p,idx)=>{
+    if(!p||stageOf(p)==='fossil')out.push({hi,target:idx})})}
+  else if(c.target==='organism'){for(const s of['you','ai'])G.boards[s].forEach((o,idx)=>{
+    if(o&&!o.fossil)out.push({hi,target:{side:s,idx}})})}
+  else out.push({hi,target:null})});
+ return out}
+// ---- AI: simulates futures, because time is a weapon ----
+function boardValue(side){let v=0;
+ G.boards[side].forEach((org,idx)=>{if(!org)return;
+  if(org.fossil){v+=1.2;return}
+  const c=CARDS[org.id];
+  for(let a=org.age;a<c.th[3];a+=1){const st=a>=c.th[2]?'ancient':a>=c.th[1]?'bloom':a>=c.th[0]?'sprout':'seed';
+   v+=c.rad[STAGES.indexOf(st)]/(1+(a-org.age)*0.55)}
+  v+=Math.min(org.vig,6)*0.25});
+ return v}
+function evalFor(side){return (G.hearts[side]-G.hearts[other(side)])*3
+ +boardValue(side)-boardValue(other(side))
+ +(G.hands[side].length-G.hands[other(side)].length)*0.4}
+function cloneG(){return JSON.parse(JSON.stringify(G))}
+async function aiTurn(){
+ G.aiSun=Math.min(3+Math.floor(G.turns.ai/2),8)+(G.turns.ai===0?1:0);G.turns.ai++;draw('ai');render();
+ await wait(650);
+ let guard=0;
+ while(!G.over&&guard++<6){
+  const plays=legalPlays('ai');if(!plays.length)break;
+  const base=evalFor('ai');let best=null,bestScore=base+0.35;
+  for(const p of plays){const save=G;G=cloneG();
+   try{playCard('ai',p.hi,p.target)}catch(e){}
+   const sc=evalFor('ai')+(G.over&&G.winner==='ai'?1000:0);
+   G=save;
+   if(sc>bestScore){bestScore=sc;best=p}}
+  if(!best)break;
+  const fx=playCard('ai',best.hi,best.target);
+  await showFx(fx);render();
+  if(G.over)return endGame();
+  await wait(420);
+ }
+ if(!G.over){const fx=[];log('🧙‍♀️ She lets the year turn…');passYear(fx);
+  await showFx(fx);render()}
+ if(G.over)return endGame();
+ G.turn='you';G.turns.you++;
+ G.maxSun=Math.min(3+Math.floor(G.turns.you/2),8);G.sun=G.maxSun;draw('you');
+ busy=false;render();
+ hint('Your move, Keeper. Her blooms are ageing — will you rush time, or feed your own?');
+}
+function wait(ms){return new Promise(r=>setTimeout(r,ms))}
+// ---- presentation ----
+function tone(f,d,type){try{audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();
+ const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+ o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(.12,audioCtx.currentTime);
+ g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+d);
+ o.connect(g).connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+d)}catch(e){}}
+function banner(t){const b=$('banner');b.textContent=t;b.style.opacity=1;
+ setTimeout(()=>b.style.opacity=0,1300)}
+function floater(txt,x,y,color){const f=document.createElement('div');f.className='floater';
+ f.textContent=txt;f.style.left=x+'px';f.style.top=y+'px';f.style.color=color;
+ $('stage').appendChild(f);setTimeout(()=>f.remove(),1550)}
+function plotXY(side,idx){const el=$(side==='you'?'boardYou':'boardAI').children[idx];
+ if(!el)return{x:640,y:300};const r=el.getBoundingClientRect(),s=$('stage').getBoundingClientRect();
+ return{x:r.left-s.left+45,y:r.top-s.top+10}}
+async function showFx(fx){
+ for(const e of fx){
+  if(e.t==='year'){banner(e.season.icon+' YEAR '+e.year+' · '+e.season.name.toUpperCase());
+   tone(392,.35,'triangle');render();await wait(620)}
+  else if(e.t==='rad'){const p=plotXY(e.side,e.idx);
+   floater('☀'+e.amt,p.x,p.y,'#ffd94d');tone(660+e.amt*40,.18)}
+  else if(e.t==='heart'){floater((e.amt>0?'+':'')+e.amt+' ❤️',e.side==='you'?180:180,e.side==='you'?690:60,e.amt>0?'#7dff8a':'#ff5a5a');
+   if(e.amt<0){$('stage').classList.add('shake');setTimeout(()=>$('stage').classList.remove('shake'),480)}}
+  else if(e.t==='fossil'){const p=plotXY(e.side,e.idx);floater('🪨',p.x,p.y,'#ccc');tone(196,.4,'triangle')}
+  else if(e.t==='die'||e.t==='burn'||e.t==='frost'){const p=plotXY(e.side,e.idx);
+   floater(e.t==='frost'?'❄️':'🥀',p.x,p.y,'#fff');tone(220,.25,'sawtooth')}
+  else if(e.t==='plant'){tone(523,.2,'triangle')}
+ }
+ render();
+}
+function hint(t){$('hint').textContent=t}
+function pips(org){const c=CARDS[org.id];let h='<div class="pips">';
+ for(let a=0;a<c.th[3];a++){const st=a>=c.th[2]?'ancient':a>=c.th[1]?'bloom':a>=c.th[0]?'sprout':'seed';
+  h+='<div class="pip '+st+(Math.floor(org.age)===a&&!org.fossil?' now':'')+'"></div>'}
+ return h+'</div>'}
+function renderBoard(side,elId){const el=$(elId);el.innerHTML='';
+ const selCard=sel>=0?CARDS[G.hands.you[sel]]:null;
+ G.boards[side].forEach((org,idx)=>{const d=document.createElement('div');
+  if(!org){d.className='plot empty';
+   d.innerHTML='<div class="emptyLbl">🌱 empty plot</div><div class="soil">🟤</div>';
+   if(selCard&&selCard.type==='species'&&side==='you'&&!busy)d.classList.add('targetable');
+  }else{const c=CARDS[org.id],st=stageOf(org);
+   d.className='plot '+(st==='fossil'?'fossil':'full');
+   const scale={seed:.55,sprout:.8,bloom:1.12,ancient:1.25,fossil:.95}[st];
+   d.innerHTML='<span class="art" style="transform:scale('+scale+')">'+(st==='fossil'?'🪨':c.icon)+'</span>'
+    +'<div class="pname">'+c.name+'</div>'
+    +'<div class="stage st-'+st+'">'+st+(st==='fossil'?' · soil +1☀':' · age '+Math.floor(org.age))+'</div>'
+    +pips(org)
+    +'<div class="badges">'+(st==='fossil'?'<span class="rad">🪨 fossil · feeds soil</span>'
+      :'<span class="rad">💥 '+radianceOf(side,idx,org)+' dmg/yr</span><span class="vig">💚 '+org.vig+'</span>')+'</div>';
+   if(selCard&&selCard.type==='species'&&side==='you'&&st==='fossil'&&!busy)d.classList.add('targetable');
+   if(selCard&&selCard.target==='organism'&&st!=='fossil'&&!busy)d.classList.add('enemyTarget');
+  }
+  d.onclick=()=>plotClicked(side,idx);
+  el.appendChild(d)})}
+function render(){
+ const se=season();$('stage').className=se.id;
+ $('yearLbl').textContent='YEAR '+G.year;$('seasonLbl').textContent=se.lbl;
+ $('hpAI').style.width=Math.max(0,G.hearts.ai)/48*100+'%';
+ $('hpYou').style.width=Math.max(0,G.hearts.you)/40*100+'%';
+ $('hpNumAI').textContent=G.hearts.ai+' ❤️';$('hpNumYou').textContent=G.hearts.you+' ❤️';
+ $('deckAI').textContent='🂠 '+G.decks.ai.length;$('deckYou').textContent='🂠 '+G.decks.you.length;
+ $('sunBox').textContent='☀ '+G.sun+'/'+G.maxSun;
+ $('handAI').innerHTML=G.hands.ai.map(()=>'<div class="back"></div>').join('');
+ renderBoard('ai','boardAI');renderBoard('you','boardYou');
+ const hand=$('handYou');hand.innerHTML='';
+ G.hands.you.forEach((id,i)=>{const c=CARDS[id];const d=document.createElement('div');
+  d.className='card'+(c.type==='event'?' event':'')+(i===sel?' sel':'')+(c.cost>G.sun||busy?' cant':'');
+  let curve='';
+  if(c.type==='species')curve='<div class="curve"><div class="cv-seed">🌰0</div><div class="cv-sprout">🌱'+c.rad[1]+'</div><div class="cv-bloom">🌸'+c.rad[2]+'</div><div class="cv-ancient">🌳'+c.rad[3]+'</div></div>';
+  d.innerHTML='<div class="cost">'+c.cost+'</div><div class="cart">'+c.icon+'</div>'
+   +'<div class="cname">'+c.name+'</div><div class="ctype">'+(c.type==='species'?'species · lives '+c.th[3]+' yrs':'event')+'</div>'
+   +curve+'<div class="ctext">'+c.text+'</div>';
+  d.onclick=()=>cardClicked(i);hand.appendChild(d)});
+ $('log').innerHTML=G.log.map(l=>'<div>'+l+'</div>').join('');
+ $('endBtn').disabled=busy||G.over||G.turn!=='you';
+}
+async function doPlay(hi,target){busy=true;sel=-1;render();
+ const fx=playCard('you',hi,target);tone(440,.2,'triangle');
+ await showFx(fx);render();
+ if(G.over)return endGame();
+ busy=false;render();
+ const plays=legalPlays('you');
+ hint(plays.length?'A year passed. Play more — each card ages her garden too — or end your turn.'
+  :'No moves left. End your turn and let the year turn.');
+}
+function cardClicked(i){if(busy||G.over||G.turn!=='you')return;
+ const c=CARDS[G.hands.you[i]];if(c.cost>G.sun){hint('Not enough ☀ sunlight for '+c.name+'.');return}
+ if(c.type==='event'&&!c.target){doPlay(i,null);return}
+ sel=(sel===i?-1:i);tone(587,.12);
+ hint(sel<0?'Plant life. Every card you play, a year passes — for everyone.'
+  :c.type==='species'?'Choose a plot for '+c.name+'. Remember: planting it ages EVERYTHING one year.'
+  :'Choose an organism to blight.');
+ render()}
+async function plotClicked(side,idx){if(busy||G.over||sel<0)return;
+ const c=CARDS[G.hands.you[sel]];
+ if(c.type==='species'&&side==='you'){
+  const p=G.boards.you[idx];
+  if(!p||stageOf(p)==='fossil')doPlay(sel,idx);}
+ else if(c.target==='organism'){const o=G.boards[side][idx];
+  if(o&&!o.fossil)doPlay(sel,{side,idx})}}
+$('endBtn').onclick=async()=>{if(busy||G.over)return;busy=true;sel=-1;
+ const fx=[];log('🌞 You let the year turn…');passYear(fx);
+ await showFx(fx);render();
+ if(G.over)return endGame();
+ G.turn='ai';hint('The Winter Gardener is thinking in decades…');render();
+ aiTurn()};
+document.addEventListener('keydown',e=>{
+ if(e.key>='1'&&e.key<='8')cardClicked(+e.key-1);
+ if(e.key==='e'||e.key==='E')$('endBtn').click()});
+function endGame(){busy=true;render();
+ const win=G.winner==='you';
+ $('endTitle').textContent=win?'🌸 YOUR GARDEN IS ETERNAL':'❄️ WINTER TAKES THE GARDEN';
+ $('endStats').innerHTML=(win?'Her Heart withered in Year '+G.year+'. Your blooms outlived hers.'
+   :'Your Heart withered in Year '+G.year+'. She gardened in longer centuries.')
+  +'<br>🌱 Planted: '+G.stats.planted+' · ☀ Radiance dealt: '+G.stats.radiance
+  +' · 🪨 Fossils left behind: '+G.stats.fossils+'<br>Final Hearts — You '+G.hearts.you+' ❤️ · Her '+G.hearts.ai+' ❤️';
+ $('endOv').style.display='flex';
+ [523,659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,.5,'triangle'),i*180))}
+// petals
+for(let i=0;i<22;i++){const p=document.createElement('div');p.className='petal';
+ p.textContent=['🌸','🍃','✨'][i%3];p.style.left=Math.random()*1260+'px';p.style.top=(-40-Math.random()*300)+'px';
+ p.style.fontSize=(13+Math.random()*15)+'px';p.style.animationDuration=(9+Math.random()*10)+'s';
+ p.style.animationDelay=(-Math.random()*12)+'s';$('stage').appendChild(p)}
+// ---- staging for screenshots / start ----
+function stageShot(kind){newGame();$('titleOv').style.display='none';
+ if(kind==='play'||kind==='win'||kind==='loss'){
+  G.year=14;G.hearts={you:kind==='loss'?4:19,ai:kind==='win'?3:16};
+  G.sun=5;G.maxSun=6;G.turns={you:6,ai:6};
+  G.boards.you=[{id:'oak',age:6,vig:8},{id:'lotus',age:3,vig:5},{id:'sunpetal',age:2,vig:3},{id:'mooncap',age:6,vig:4,fossil:true},null];
+  G.boards.ai=[{id:'pine',age:5,vig:9},{id:'thorn',age:3,vig:5},{id:'crystal',age:2,vig:3},null,{id:'fernling',age:5,vig:5}];
+  G.hands.you=['orchid','timequake','secondspring','worldtree','blight'];
+  G.hands.ai=['eclipse','oak','monsoon','vine'];
+  G.log=['☀ Year 14: radiance burns — her Heart -9, yours -7.','🪨 Mooncap is a fossil now. Its soil feeds neighbours +1 ☀.','🧙‍♀️ She plays 💎 Crystal Bloom.','🌞 You play 🪷 Lotus of Dawn.'];
+  hint('🌸 Blooms hurt the rival ❤️ every year · ⏳ Play Timequake: +2 years → her best flower becomes 🪨 fossil!');
+  if(kind==='win'||kind==='loss'){G.over=true;G.winner=kind==='win'?'you':'ai';
+   G.stats={planted:17,radiance:41,fossils:6};
+   if(kind==='win')G.hearts.ai=0;else G.hearts.you=0;
+   render();endGame();return}
+ }
+ render()}
+$('startBtn').onclick=()=>{$('titleOv').style.display='none';newGame();busy=false;sel=-1;render();
+ tone(523,.3,'triangle');hint('Plant your first seed — but remember, planting ages the whole world one year.')};
+$('againBtn').onclick=()=>{$('endOv').style.display='none';newGame();busy=false;sel=-1;render()};
+const shot=new URLSearchParams(location.search).get('shot');
+if(shot==='title'){newGame();render()}
+else if(shot)stageShot(shot);
+else{newGame();render()}
+</script>
+</body></html>
